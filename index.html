@@ -3,528 +3,2225 @@
 <html lang="tr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta name="theme-color" content="#08111d">
-<title>NEON DRIVE - Forza Edition</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>NEON DRIVE - 3D Racing</title>
 <style>
-:root{color-scheme:dark;--cyan:#55e8ff;--panel:rgba(7,16,29,.85)}
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#08111d;font-family:Arial,sans-serif;touch-action:none}
-#game{position:fixed;inset:0;overflow:hidden}
+*{box-sizing:border-box}
+body{
+ margin:0;overflow:hidden;background:#07101c;
+ color:white;font-family:Arial,sans-serif;
+ touch-action:none;user-select:none
+}
 canvas{display:block;width:100%;height:100%}
-.vignette{position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,#02081035,transparent 30%,transparent 70%,#02070d77)}
-.hud{position:absolute;top:12px;left:14px;right:14px;display:flex;justify-content:space-between;pointer-events:none}
-.brand{font-size:12px;font-weight:900;letter-spacing:3px;color:white}
-.brand span{color:var(--cyan)}
-.stats{display:flex;gap:8px}
-.stat{padding:8px 11px;border:1px solid #a0e7ff44;border-radius:13px;background:var(--panel);text-align:right}
-.stat small{display:block;color:#9bb9c8;font-size:9px}
-.stat strong{color:white;font-size:20px}
-.speed{position:absolute;left:16px;bottom:115px;color:white;text-shadow:0 3px 14px black}
-.speed strong{display:block;font-size:36px}
-.speed span{font-size:10px;color:#a9eafa;font-weight:bold}
-.controls{position:absolute;left:0;right:0;bottom:20px;display:flex;justify-content:space-between;padding:0 20px}
-.control{width:78px;height:76px;border-radius:22px;border:1px solid #9decff66;background:#123448dd;color:white;font-size:35px;touch-action:none}
-.hint{position:absolute;bottom:105px;left:0;right:0;text-align:center;color:#d7f6ff;font-size:11px;text-shadow:0 2px 7px black}
-.overlay{position:absolute;inset:0;display:flex;justify-content:center;align-items:center;padding:20px;background:#030a13aa;backdrop-filter:blur(5px)}
-.panel{width:min(100%,390px);max-height:92vh;overflow:auto;padding:22px 20px;border:1px solid #7fe2ff44;border-radius:25px;background:linear-gradient(150deg,#10263bf5,#050d19f7);text-align:center}
-.eyebrow{color:var(--cyan);font-size:10px;letter-spacing:4px;font-weight:900}
-h1{font-size:36px;color:white;margin:9px 0}
-h1 em{color:var(--cyan);font-style:normal}
-.subtitle{color:#aac2d0;font-size:13px;line-height:1.5}
-.choices{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:18px 0}
-.choice{text-align:left}
-.choice label{display:block;color:#8daebf;font-size:10px;font-weight:bold;letter-spacing:2px;margin-bottom:6px}
-.choice select,.choice input{width:100%;height:40px;border:1px solid #477087;background:#10283b;color:white;border-radius:10px;padding:8px}
-.play{width:100%;border:0;border-radius:14px;padding:16px;color:#06121d;background:linear-gradient(100deg,#69f0ff,#44cfff);font-weight:1000;letter-spacing:2px}
-.tipline{margin-top:15px;color:#7994a6;font-size:10px}
-.hidden{display:none!important}
-.crash-title{color:#ff4f86}
-.bestline{color:#d6eaf4;margin:15px}
-@media(min-width:600px){.controls{max-width:560px;margin:auto}}
+button,select{font:inherit}
+button{
+ border:1px solid #00dfff;background:#122a40;
+ color:white;border-radius:12px;padding:12px 18px;
+ cursor:pointer;font-weight:bold
+}
+button:active{transform:scale(.96)}
+select{
+ background:#122a40;color:white;border:1px solid #00dfff;
+ border-radius:10px;padding:12px;width:100%;
+}
+#menu,#endScreen,#pauseScreen{
+ position:absolute;inset:0;z-index:5;
+ background:linear-gradient(145deg,#06101bea,#101e35f2);
+ display:flex;align-items:center;justify-content:center;
+ overflow-y:auto;padding:15px
+}
+.panel{
+ width:min(440px,100%);padding:22px;
+ background:#0b1928eF;border:1px solid #174c67;
+ border-radius:22px;box-shadow:0 0 35px #00dfff20;
+}
+.logo{
+ font-size:35px;font-weight:1000;letter-spacing:3px;
+ color:#00eaff;text-align:center;
+ text-shadow:0 0 18px #00dfff
+}
+.subtitle{text-align:center;color:#9db8ca;font-size:11px;letter-spacing:4px}
+.section{margin-top:17px}
+.section label{
+ display:block;font-size:11px;color:#00eaff;
+ margin-bottom:7px;letter-spacing:2px;font-weight:bold
+}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.choice{
+ padding:12px;border:1px solid #26465b;
+ border-radius:12px;background:#101f30;
+ text-align:center;font-size:13px
+}
+.choice.active{border:2px solid #00eaff;background:#12394b}
+.carIcon{height:27px;font-size:23px;margin-bottom:5px}
+#start{
+ width:100%;margin-top:22px;padding:16px;
+ color:#00141d;background:#00dfff;
+ border:0;font-size:17px;letter-spacing:2px
+}
+#hud{
+ position:absolute;z-index:3;top:12px;left:12px;right:12px;
+ display:none;justify-content:space-between;align-items:flex-start;
+ pointer-events:none;gap:8px
+}
+.stat{
+ background:#071522c9;border:1px solid #ffffff30;
+ padding:10px 13px;border-radius:12px;
+ font-size:12px;font-weight:bold;
+ backdrop-filter:blur(8px)
+}
+.stat strong{display:block;font-size:20px;color:#00eaff}
+#pause{
+ pointer-events:auto;padding:10px 15px
+}
+#controls{
+ display:none;position:absolute;bottom:20px;
+ left:0;right:0;z-index:4;
+ justify-content:space-between;padding:0 23px;
+}
+.steer{
+ width:90px;height:75px;border-radius:18px;
+ background:#00cce955;border:2px solid #b9f7ff;
+ font-size:30px;touch-action:none;
+}
+#endScreen,#pauseScreen{display:none;z-index:6}
+.center{text-align:center}
+.big{font-size:28px;font-weight:bold;color:#00eaff}
+.small{font-size:12px;color:#a9bdcc;line-height:1.7}
+.actions{display:grid;gap:10px;margin-top:20px}
+.primary{background:#00dfff;color:#00141d;border:0}
+#weatherInfo{
+ position:absolute;top:80px;left:50%;
+ transform:translateX(-50%);
+ font-size:11px;color:#d9f7ff;z-index:2;
+ text-shadow:0 2px 5px black;pointer-events:none
+}
 </style>
 </head>
 <body>
-<div id="game">
-<div id="loading" style="position:absolute;inset:0;display:grid;place-items:center;background:#08111d;color:white;z-index:10">3D PİST HAZIRLANIYOR...</div>
-<div class="hud">
-<div class="brand">NEON <span>DRIVE</span></div>
-<div class="stats">
-<div class="stat"><small>SKOR</small><strong id="score">0000</strong></div>
-<div class="stat"><small>EN İYİ</small><strong id="best">0000</strong></div>
-</div>
-</div>
-<div class="speed"><strong id="speed">0</strong><span>KM / SA</span></div>
-<div class="hint" id="hint">BASILI TUTARAK YÖN DEĞİŞTİR</div>
-<div class="controls hidden" id="controls">
-<button class="control" id="left">‹</button>
-<button class="control" id="right">›</button>
-</div>
-<div class="vignette"></div>
 
-<div class="overlay" id="startScreen">
-<div class="panel">
-<div class="eyebrow">ULTIMATE 3D RACING</div>
-<h1>NEON <em>DRIVE</em></h1>
-<p class="subtitle">Beş şeritli otoyolda kendi spor otomobilini seç.</p>
-<div class="choices">
-<div class="choice">
-<label>HARİTA</label>
-<select id="mapPick">
-<option value="coast">Sahil Otoyolu</option>
-<option value="forest">Sisli Orman</option>
-<option value="city">Neon Şehir</option>
-</select>
-</div>
-<div class="choice">
-<label>HAVA</label>
-<select id="weatherPick">
-<option value="day">Gündüz</option>
-<option value="rain">Yağmurlu</option>
-<option value="snow">Karlı</option>
-</select>
-</div>
-<div class="choice">
-<label>ARABA MODELİ</label>
-<select id="carPick">
-<option value="cyan">AQUA GT</option>
-<option value="red">VORTEX R</option>
-<option value="gold">SOLAR X</option>
-<option value="violet">NOVA Z</option>
-</select>
-</div>
-<div class="choice">
-<label>GÖVDE RENGİ</label>
-<input id="paintPick" type="color" value="#06bfe9">
-</div>
-</div>
-<button class="play" id="startBtn">YARIŞA BAŞLA</button>
-<div class="tipline">SOL / SAĞ DÜĞMEYE BASILI TUT</div>
-</div>
+<div id="menu">
+ <div class="panel">
+  <div class="logo">NEON DRIVE</div>
+  <div class="subtitle">ULTIMATE 3D RACING</div>
+
+  <div class="section">
+   <label>ARABANI SEÇ</label>
+   <div class="grid" id="cars">
+    <div class="choice active" data-car="0"><div class="carIcon">🏎️</div>NEON GT</div>
+    <div class="choice" data-car="1"><div class="carIcon">🚗</div>PHANTOM</div>
+    <div class="choice" data-car="2"><div class="carIcon">🏎️</div>WHITE X</div>
+    <div class="choice" data-car="3"><div class="carIcon">🚘</div>PURPLE R</div>
+    <div class="choice" data-car="4"><div class="carIcon">🏎️</div>GOLDEN S</div>
+    <div class="choice" data-car="5"><div class="carIcon">🚙</div>CYBER SUV</div>
+   </div>
+  </div>
+
+  <div class="section">
+   <label>HARİTA SEÇ</label>
+   <select id="map">
+    <option value="city">NEON ŞEHİR</option>
+    <option value="coast">SAHİL OTOYOLU</option>
+    <option value="forest">SİSLİ ORMAN</option>
+    <option value="desert">ÇÖL YOLU</option>
+   </select>
+  </div>
+
+  <div class="section">
+   <label>HAVA DURUMU</label>
+   <div class="grid" id="weather">
+    <div class="choice active" data-weather="day">☀️ GÜNDÜZ</div>
+    <div class="choice" data-weather="rain">🌧️ YAĞMUR</div>
+    <div class="choice" data-weather="snow">❄️ KAR</div>
+   </div>
+  </div>
+
+  <div class="section">
+   <label>OYUN ZORLUĞU</label>
+   <select id="difficulty">
+    <option value="easy">KOLAY</option>
+    <option value="normal" selected>NORMAL</option>
+    <option value="hard">ZOR</option>
+   </select>
+  </div>
+
+  <button id="start" class="primary">YARIŞA BAŞLA</button>
+  <p class="small center">Dokunmatik direksiyon veya klavye ile oyna.</p>
+ </div>
 </div>
 
-<div class="overlay hidden" id="gameOver">
-<div class="panel">
-<div class="eyebrow">YARIŞ SONA ERDİ</div>
-<h1 class="crash-title">ÇARPIŞMA!</h1>
-<div class="bestline">Skorun: <strong id="finalScore">0</strong> · En iyi: <strong id="finalBest">0</strong></div>
-<button class="play" id="restartBtn">TEKRAR DENE</button>
-</div>
-</div>
+<div id="hud">
+ <div class="stat">HIZ<strong id="speed">0</strong>KM/H</div>
+ <div class="stat">MESAFE<strong id="distance">0</strong>M</div>
+ <div class="stat">SKOR<strong id="score">0</strong></div>
+ <button id="pause">Ⅱ</button>
 </div>
 
-<script type="module">
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+<div id="weatherInfo"></div>
 
-const root=document.getElementById('game');
-const loading=document.getElementById('loading');
-const scoreEl=document.getElementById('score');
-const bestEl=document.getElementById('best');
-const speedEl=document.getElementById('speed');
-const startScreen=document.getElementById('startScreen');
-const gameOver=document.getElementById('gameOver');
-const controls=document.getElementById('controls');
-const hint=document.getElementById('hint');
+<div id="controls">
+ <button class="steer" id="left">◀</button>
+ <button class="steer" id="right">▶</button>
+</div>
 
-let scene,camera,renderer,player;
-let state='menu',steer=0;
-let weather='day',mapType='coast';
-let carColor=0x06bfe9;
-let particles=[];
-let score=0,best=Number(localStorage.getItem('neonDriveBest')||0);
-let speed=34,spawnClock=0,lastTime=0,elapsed=0;
-let obstacles=[],roadDashes=[],scenery=[];
-const laneX=[-7,-3.5,0,3.5,7];
-const playerZ=5;
-bestEl.textContent=String(best).padStart(4,'0');
+<div id="pauseScreen">
+ <div class="panel center">
+  <div class="big">OYUN DURAKLATILDI</div>
+  <p class="small">Hazır olduğunda yarışa devam et.</p>
+  <div class="actions">
+   <button class="primary" id="resume">DEVAM ET</button>
+   <button id="pauseMenu">ANA MENÜ</button>
+  </div>
+ </div>
+</div>
 
-function material(color,roughness=.75,metalness=0){
-return new THREE.MeshStandardMaterial({color,roughness,metalness});
-}
+<div id="endScreen">
+ <div class="panel center">
+  <div class="big">YARIŞ TAMAMLANDI</div>
+  <p class="small">Yolculuğun sona erdi.</p>
+  <h2 id="finalScore">0</h2>
+  <p id="bestScore" class="small"></p>
+  <div class="actions">
+   <button class="primary" id="retry">TEKRAR OYNA</button>
+   <button id="mainMenu">ANA MENÜ</button>
+  </div>
+ </div>
+</div>
 
-function box(parent,w,h,d,color,x,y,z,opts={}){
-const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),opts.material||material(color,opts.roughness??.5,opts.metalness??.08));
-m.position.set(x,y,z);parent.add(m);return m;
-}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 
-// GERÇEKÇİ SPOR OTOMOBİLİ MODELİ
+<script>
+"use strict";
 
-function makeCar(color=0x10c9ed,isPlayer=false){
-const g=new THREE.Group();
+// ------------------------------
+// TEMEL AYARLAR
+// ------------------------------
 
-const paint=new THREE.MeshPhysicalMaterial({
-color,roughness:.23,metalness:.62,clearcoat:1,clearcoatRoughness:.12
+const $=id=>document.getElementById(id);
+
+const canvas=document.createElement("canvas");
+document.body.insertBefore(canvas,$("menu"));
+
+const scene=new THREE.Scene();
+
+const camera=new THREE.PerspectiveCamera(
+ 65,innerWidth/innerHeight,.1,600
+);
+camera.position.set(0,5.2,11);
+
+const renderer=new THREE.WebGLRenderer({
+ canvas,antialias:true,powerPreference:"high-performance"
 });
-const carbon=material(0x10151c,.3,.45);
-const glass=new THREE.MeshPhysicalMaterial({
-color:0x142c3c,roughness:.12,metalness:.25,
-transparent:true,opacity:.92,clearcoat:1
-});
-const chrome=material(0x9aabb7,.2,.85);
-const rubber=material(0x090d12,.88,.05);
-
-function ellipsoid(parent,sx,sy,sz,x,y,z,matRef,segments=32){
-const m=new THREE.Mesh(new THREE.SphereGeometry(1,segments,20),matRef);
-m.scale.set(sx,sy,sz);m.position.set(x,y,z);
-m.castShadow=true;m.receiveShadow=true;parent.add(m);
-return m;
-}
-
-function detail(w,h,d,x,y,z,matRef){
-return box(g,w,h,d,0,x,y,z,{material:matRef});
-}
-
-// Yuvarlatılmış ana gövde
-ellipsoid(g,.99,.36,2.02,0,.68,0,paint,40);
-ellipsoid(g,.91,.25,1.05,0,.79,-1.12,paint,36);
-ellipsoid(g,.94,.28,.78,0,.75,1.43,paint,36);
-
-// Tamponlar ve karbon parçalar
-detail(1.78,.10,.28,0,.43,-1.91,carbon);
-detail(1.65,.12,.27,0,.43,1.91,carbon);
-
-// Kabin ve camlar
-ellipsoid(g,.69,.43,.98,0,1.04,-.12,paint,36);
-ellipsoid(g,.635,.355,.89,0,1.105,-.13,glass,36);
-ellipsoid(g,.57,.055,.57,0,1.43,-.13,paint,32);
-
-const frontGlass=ellipsoid(g,.59,.25,.065,0,1.12,-.93,glass,28);
-frontGlass.rotation.x=-.35;
-const rearGlass=ellipsoid(g,.57,.23,.065,0,1.12,.72,glass,28);
-rearGlass.rotation.x=.38;
-
-// Yan camlar, aynalar, etekler ve çamurluklar
-for(const side of [-1,1]){
-ellipsoid(g,.035,.245,.63,side*.674,1.12,-.1,glass,24);
-ellipsoid(g,.12,.075,.19,side*.91,.98,-.68,paint,20);
-detail(.16,.10,1.25,side*.88,.43,.12,carbon);
-for(const z of [-1.12,1.12]){
-ellipsoid(g,.18,.43,.55,side*.84,.53,z,paint,28);
-}
-}
-
-// Jantlar ve lastikler
-for(const x of [-.94,.94]){
-for(const z of [-1.13,1.13]){
-const tire=new THREE.Mesh(new THREE.CylinderGeometry(.37,.37,.22,32),rubber);
-tire.rotation.z=Math.PI/2;tire.position.set(x,.43,z);g.add(tire);
-
-const rim=new THREE.Mesh(new THREE.CylinderGeometry(.255,.255,.235,32),chrome);
-rim.rotation.z=Math.PI/2;rim.position.set(x,.43,z);g.add(rim);
-
-const inner=new THREE.Mesh(new THREE.CylinderGeometry(.19,.19,.24,24),carbon);
-inner.rotation.z=Math.PI/2;inner.position.set(x,.43,z);g.add(inner);
-
-for(let k=0;k<10;k++){
-const a=k*Math.PI/5;
-const spoke=new THREE.Mesh(new THREE.BoxGeometry(.035,.035,.32),chrome);
-spoke.position.set(x+Math.sign(x)*.125,.43+Math.cos(a)*.13,z+Math.sin(a)*.13);
-spoke.rotation.x=a;g.add(spoke);
-}
-
-const hub=new THREE.Mesh(new THREE.CylinderGeometry(.075,.075,.25,20),paint);
-hub.rotation.z=Math.PI/2;hub.position.set(x,.43,z);g.add(hub);
-}
-}
-
-// LED farlar ve stop lambaları
-const head=new THREE.MeshStandardMaterial({color:0xdffaff,emissive:0x8deeff,emissiveIntensity:2.8});
-const tail=new THREE.MeshStandardMaterial({color:0xff163b,emissive:0xff163b,emissiveIntensity:2.2});
-
-for(const x of [-.61,.61]){
-ellipsoid(g,.25,.065,.045,x,.78,-1.91,head,24);
-ellipsoid(g,.25,.055,.045,x,.76,1.91,tail,24);
-}
-detail(1.05,.045,.045,0,.78,1.925,tail);
-
-// Ön ızgara ve hava girişleri
-detail(.72,.16,.045,0,.59,-1.965,carbon);
-for(const x of [-.65,.65]){
-ellipsoid(g,.16,.09,.055,x,.57,-1.91,carbon,20);
-}
-
-// Spoiler
-if(isPlayer){
-for(const x of [-.55,.55])detail(.055,.28,.07,x,1.12,1.48,carbon);
-detail(1.65,.075,.28,0,1.27,1.49,carbon);
-}else{
-ellipsoid(g,.7,.045,.12,0,1.08,1.55,carbon,24);
-}
-
-return g;
-}
-
-// ÇEVRE
-function addTree(x,z,scale=1){
-const group=new THREE.Group();
-const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.18,.25,1.4,7),material(0x65432e));
-trunk.position.y=.7;group.add(trunk);
-const leaves=new THREE.Mesh(new THREE.ConeGeometry(1.05,2.8,8),material(Math.random()>.5?0x245e48:0x2f704f));
-leaves.position.y=2.35;group.add(leaves);
-group.position.set(x,0,z);group.scale.setScalar(scale);
-scene.add(group);scenery.push(group);
-}
-
-function init(){
-scene=new THREE.Scene();
-scene.background=new THREE.Color(0x91cce2);
-scene.fog=new THREE.Fog(0x91cce2,100,245);
-
-camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,.1,320);
-camera.position.set(0,7.4,14.5);camera.lookAt(0,0,-9);
-
-renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
-renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));
 renderer.setSize(innerWidth,innerHeight);
-renderer.outputColorSpace=THREE.SRGBColorSpace;
-renderer.toneMapping=THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure=1.12;
-root.insertBefore(renderer.domElement,root.firstChild);
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.8));
+renderer.shadowMap.enabled=true;
+renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 
-scene.add(new THREE.HemisphereLight(0xe7f8ff,0x34513b,2));
-const sun=new THREE.DirectionalLight(0xfff0d5,2.4);
-sun.position.set(-15,25,10);scene.add(sun);
-const fill=new THREE.DirectionalLight(0x7adfff,.75);
-fill.position.set(12,12,-30);scene.add(fill);
+scene.add(new THREE.HemisphereLight(0xffffff,0x253344,1.7));
 
-const ground=new THREE.Mesh(new THREE.PlaneGeometry(500,420),material(0x3e6848,1));
-ground.rotation.x=-Math.PI/2;ground.position.set(0,-.12,-95);scene.add(ground);
+const sunlight=new THREE.DirectionalLight(0xffffff,2);
+sunlight.position.set(-5,12,8);
+sunlight.castShadow=true;
+scene.add(sunlight);
 
-const road=new THREE.Mesh(new THREE.PlaneGeometry(18.2,360),material(0x26323b,.96));
-road.rotation.x=-Math.PI/2;road.position.set(0,-.045,-95);scene.add(road);
+const clock=new THREE.Clock();
 
-for(const x of [-8.95,8.95]){
-const edge=new THREE.Mesh(new THREE.BoxGeometry(.13,.055,360),material(0xb8eff5,.4,.4));
-edge.position.set(x,.005,-95);scene.add(edge);
-const shoulder=new THREE.Mesh(new THREE.BoxGeometry(.55,.06,360),material(0x727e7d,.85));
-shoulder.position.set(x+(x<0?-.32:.32),-.005,-95);scene.add(shoulder);
+// ------------------------------
+// OYUN DURUMU
+// ------------------------------
+
+let running=false;
+let paused=false;
+let gameOver=false;
+
+let selectedCar=0;
+let selectedWeather="day";
+let selectedMap="city";
+let difficulty="normal";
+
+let player=null;
+let road=null;
+let roadLines=[];
+let scenery=[];
+let traffic=[];
+let particles=null;
+
+let score=0;
+let distance=0;
+let speed=0;
+let worldTime=0;
+let spawnTimer=0;
+
+let playerX=0;
+let steering=0;
+
+const laneWidth=2.15;
+const laneCount=5;
+const roadWidth=laneWidth*laneCount;
+
+const colors=[
+ 0x00dfff,
+ 0xff3030,
+ 0xf2f5ff,
+ 0xb84dff,
+ 0xffbb22,
+ 0x27e88a
+];
+
+const carNames=[
+ "NEON GT","PHANTOM","WHITE X",
+ "PURPLE R","GOLDEN S","CYBER SUV"
+];
+
+const settings={
+ easy:{speed:85,spawn:1.6},
+ normal:{speed:115,spawn:1.2},
+ hard:{speed:145,spawn:.9}
+};
+
+const themes={
+ city:{
+  sky:0x527da8,ground:0x202c38,road:0x242a33,
+  decoration:0x35495f
+ },
+ coast:{
+  sky:0x67c9e9,ground:0x248b91,road:0x30343b,
+  decoration:0x278c75
+ },
+ forest:{
+  sky:0x647c81,ground:0x183d29,road:0x282d32,
+  decoration:0x245638
+ },
+ desert:{
+  sky:0xe2a86a,ground:0xc39a55,road:0x34302b,
+  decoration:0x97713c
+ }
+};
+
+// ------------------------------
+// MALZEMELER
+// ------------------------------
+
+function mat(color,roughness=.7,metalness=0){
+ return new THREE.MeshStandardMaterial({
+  color,roughness,metalness
+ });
 }
 
-for(const x of [-5.25,-1.75,1.75,5.25]){
-for(let z=-245;z<35;z+=13){
-const dash=new THREE.Mesh(new THREE.PlaneGeometry(.13,6.2),new THREE.MeshBasicMaterial({color:0xd5e0d9}));
-dash.rotation.x=-Math.PI/2;dash.position.set(x,.012,z);
-scene.add(dash);roadDashes.push(dash);
-}
-}
-
-for(let z=-230;z<35;z+=18){
-addTree(-10.5,z,.8+Math.random()*.48);
-addTree(10.5,z-7,.8+Math.random()*.48);
+function box(w,h,d,color){
+ const mesh=new THREE.Mesh(
+  new THREE.BoxGeometry(w,h,d),
+  mat(color)
+ );
+ mesh.castShadow=true;
+ mesh.receiveShadow=true;
+ return mesh;
 }
 
-for(let i=0;i<14;i++){
-const hill=new THREE.Mesh(new THREE.SphereGeometry(1,10,8),material(i%2?0x6c9b79:0x789e7d,1));
-const x=(i-6.5)*24;
-hill.scale.set(15,7+Math.random()*8,9);
-hill.position.set(x,-1,-185-Math.random()*15);
-scene.add(hill);
+// ------------------------------
+// ARABA MODELİ
+// ------------------------------
+
+function createCar(color,type=0){
+ const car=new THREE.Group();
+
+ const body=box(
+  type===5?1.65:1.42,
+  type===5?.85:.48,
+  type===5?2.8:2.55,
+  color
+ );
+ body.position.y=.72;
+ car.add(body);
+
+ const cabin=box(
+  type===5?1.28:1.08,
+  .58,
+  type===5?1.35:1.25,
+  0x142635
+ );
+ cabin.position.set(0,1.18,-.12);
+ car.add(cabin);
+
+ const roof=box(.85,.07,.8,0x253d50);
+ roof.position.set(0,1.49,-.15);
+ car.add(roof);
+
+ // Ön cam
+ const windshield=box(1,.03,.04,0x9beeff);
+ windshield.position.set(0,1.3,.52);
+ car.add(windshield);
+
+ // Farlar
+ for(const x of [-.47,.47]){
+  const head=new THREE.Mesh(
+   new THREE.BoxGeometry(.3,.12,.04),
+   new THREE.MeshBasicMaterial({color:0xd9ffff})
+  );
+  head.position.set(x,.82,1.3);
+  car.add(head);
+
+  const rear=new THREE.Mesh(
+   new THREE.BoxGeometry(.3,.13,.04),
+   new THREE.MeshBasicMaterial({color:0xff2424})
+  );
+  rear.position.set(x,.78,-1.3);
+  car.add(rear);
+ }
+
+ // Tekerlekler
+ const wheels=[];
+ for(const x of [-.77,.77]){
+  for(const z of [-.85,.85]){
+   const wheel=new THREE.Mesh(
+    new THREE.CylinderGeometry(.29,.29,.18,16),
+    mat(0x111318)
+   );
+   wheel.rotation.z=Math.PI/2;
+   wheel.position.set(x,.38,z);
+   wheel.castShadow=true;
+   car.add(wheel);
+   wheels.push(wheel);
+  }
+ }
+
+ // Spoiler
+ if(type!==5){
+  const wing=box(1.4,.08,.22,0x141a25);
+  wing.position.set(0,1.15,-1.18);
+  car.add(wing);
+ }
+
+ car.userData.wheels=wheels;
+ return car;
 }
 
-player=makeCar(carColor,true);
-player.position.set(0,0,playerZ);scene.add(player);
+// ------------------------------
+// YOL VE ÇEVRE
+// ------------------------------
 
-window.addEventListener('resize',onResize);
-loading.classList.add('hidden');
-animate(0);
+function createRoad(){
+ const theme=themes[selectedMap];
+
+ scene.background=new THREE.Color(
+ selectedWeather==="rain"?0x34434d:
+ selectedWeather==="snow"?0xb9cbd8:
+ theme.sky
+ );
+
+ scene.fog=new THREE.Fog(
+ selectedWeather==="rain"?0x647783:
+ selectedWeather==="snow"?0xd7e2ea:
+ theme.sky,35,160
+ );
+
+ const ground=new THREE.Mesh(
+ new THREE.PlaneGeometry(400,500),
+ mat(selectedWeather==="snow"?0xdde8ed:theme.ground)
+ );
+ ground.rotation.x=-Math.PI/2;
+ ground.position.y=-.15;
+ scene.add(ground);
+ scenery.push(ground);
+
+ road=new THREE.Mesh(
+ new THREE.PlaneGeometry(roadWidth+.5,500),
+ mat(selectedWeather==="rain"?0x252e37:theme.road,.4)
+ );
+ road.rotation.x=-Math.PI/2;
+ road.position.y=-.05;
+ scene.add(road);
+ scenery.push(road);
+
+ // Şerit çizgileri
+ for(let lane=1;lane<laneCount;lane++){
+  for(let z=-240;z<20;z+=13){
+   const line=new THREE.Mesh(
+    new THREE.BoxGeometry(.075,.025,5.5),
+    mat(0xf4f7ff)
+   );
+   line.position.set(
+    -roadWidth/2+lane*laneWidth,
+    .015,z
+   );
+   scene.add(line);
+   roadLines.push(line);
+  }
+ }
+
+ // Yol kenarı
+ for(const x of [-roadWidth/2-.12,roadWidth/2+.12]){
+  const edge=new THREE.Mesh(
+   new THREE.BoxGeometry(.22,.14,500),
+   mat(0xffffff)
+  );
+  edge.position.set(x,0,0);
+  scene.add(edge);
+  scenery.push(edge);
+ }
+
+ createScenery();
 }
 
-function onResize(){
-if(!renderer)return;
-camera.aspect=innerWidth/innerHeight;
-camera.updateProjectionMatrix();
-renderer.setSize(innerWidth,innerHeight);
-renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));
+function createScenery(){
+ const theme=themes[selectedMap];
+
+ for(let side of [-1,1]){
+  for(let i=0;i<22;i++){
+   let obj;
+   const z=-i*12-15;
+   const x=side*(9+Math.random()*12);
+
+   if(selectedMap==="forest"){
+    obj=new THREE.Group();
+
+    const trunk=new THREE.Mesh(
+     new THREE.CylinderGeometry(.18,.28,2,7),
+     mat(0x69472d)
+    );
+    trunk.position.y=1;
+    obj.add(trunk);
+
+    const leaves=new THREE.Mesh(
+     new THREE.ConeGeometry(1.5,4,8),
+     mat(i%2?0x155c32:0x237442)
+    );
+    leaves.position.y=3.5;
+    obj.add(leaves);
+
+   }else if(selectedMap==="coast"){
+    obj=new THREE.Group();
+    const trunk=new THREE.Mesh(
+     new THREE.CylinderGeometry(.12,.2,2.6,8),
+     mat(0x72502f)
+    );
+    trunk.position.y=1.3;
+    obj.add(trunk);
+
+    const leaves=new THREE.Mesh(
+     new THREE.SphereGeometry(1.2,8,6),
+     mat(0x208d52)
+    );
+    leaves.scale.set(1,.2,1);
+    leaves.position.y=2.6;
+    obj.add(leaves);
+
+   }else if(selectedMap==="desert"){
+    obj=new THREE.Mesh(
+     new THREE.ConeGeometry(1.5,4,6),
+     mat(0x947144)
+    );
+    obj.position.y=2;
+
+   }else{
+    obj=new THREE.Group();
+
+    const building=box(
+     3+Math.random()*3,
+     6+Math.random()*15,
+     4+Math.random()*3,
+     i%2?0x263b53:0x35465b
+    );
+    building.position.y=building.geometry.parameters.height/2;
+    obj.add(building);
+
+    for(let y=1;y<8;y+=2){
+     const windows=new THREE.Mesh(
+      new THREE.BoxGeometry(2,.12,.05),
+      new THREE.MeshBasicMaterial({color:0x39cfff})
+     );
+     windows.position.set(0,y,2);
+     obj.add(windows);
+    }
+   }
+
+   obj.position.x=x;
+   obj.position.z=z;
+   scene.add(obj);
+   scenery.push(obj);
+  }
+ }
 }
 
-function moveLane(dir){if(state==='playing')steer=dir}
-function stopSteer(){steer=0}
+// ------------------------------
+// YAĞMUR VE KAR
+// ------------------------------
 
-for(const [id,dir] of [['left',-1],['right',1]]){
-const b=document.getElementById(id);
-b.addEventListener('pointerdown',e=>{
-e.preventDefault();b.setPointerCapture(e.pointerId);moveLane(dir);
-});
-b.addEventListener('pointerup',stopSteer);
-b.addEventListener('pointercancel',stopSteer);
-b.addEventListener('lostpointercapture',stopSteer);
+function createWeather(){
+ if(particles){
+  scene.remove(particles);
+  particles.geometry.dispose();
+  particles.material.dispose();
+  particles=null;
+ }
+
+ if(selectedWeather==="day")return;
+
+ const count=selectedWeather==="rain"?900:500;
+ const positions=new Float32Array(count*3);
+
+ for(let i=0;i<count;i++){
+  positions[i*3]=(Math.random()-.5)*45;
+  positions[i*3+1]=Math.random()*30;
+  positions[i*3+2]=-Math.random()*100;
+ }
+
+ const geometry=new THREE.BufferGeometry();
+ geometry.setAttribute(
+  "position",new THREE.BufferAttribute(positions,3)
+ );
+
+ const material=new THREE.PointsMaterial({
+  color:selectedWeather==="rain"?0x9bcaff:0xffffff,
+  size:selectedWeather==="rain"?.11:.17,
+  transparent:true,opacity:.8
+ });
+
+ particles=new THREE.Points(geometry,material);
+ scene.add(particles);
 }
 
-window.addEventListener('keydown',e=>{
-if(e.key==='ArrowLeft'||e.key==='a')moveLane(-1);
-if(e.key==='ArrowRight'||e.key==='d')moveLane(1);
-});
-window.addEventListener('keyup',e=>{
-if(['ArrowLeft','ArrowRight','a','d'].includes(e.key))stopSteer();
-});
+function updateWeather(dt){
+ if(!particles)return;
 
-function spawnObstacle(){
-let chosen=Math.floor(Math.random()*5);
-for(let tries=0;tries<5;tries++){
-const candidate=Math.floor(Math.random()*5);
-const blocked=obstacles.some(o=>Math.abs(o.position.z+105)<27&&Math.abs(o.userData.lane-candidate)<.1);
-if(!blocked){chosen=candidate;break}
-}
-const colors=[0xffa437,0xa78bfa,0xef5578,0x8bd35a,0xe5e9ef];
-const car=makeCar(colors[Math.floor(Math.random()*colors.length)],false);
-car.scale.setScalar(.96+Math.random()*.06);
-car.position.set(laneX[chosen],0,-118-Math.random()*12);
-car.userData.lane=chosen;
-scene.add(car);obstacles.push(car);
+ const p=particles.geometry.attributes.position.array;
+
+ for(let i=0;i<p.length;i+=3){
+  p[i+1]-=dt*(selectedWeather==="rain"?23:5);
+  p[i+2]+=dt*(selectedWeather==="rain"?speed*.16:3);
+
+  if(p[i+1]<0){
+   p[i+1]=25+Math.random()*5;
+   p[i]= (Math.random()-.5)*45;
+   p[i+2]=-Math.random()*100;
+  }
+
+  if(p[i+2]>12)p[i+2]=-100;
+ }
+
+ particles.geometry.attributes.position.needsUpdate=true;
 }
 
-function setScore(v){
-score=v;scoreEl.textContent=String(score).padStart(4,'0');
+// ------------------------------
+// TRAFİK
+// ------------------------------
+
+function spawnTraffic(){
+ const lane=Math.floor(Math.random()*5);
+ const colors=[0xff3535,0xffc52c,0xffffff,0x28c8ff,0x55dd88];
+
+ const car=createCar(
+ colors[Math.floor(Math.random()*colors.length)],
+ Math.floor(Math.random()*6)
+ );
+
+ car.scale.setScalar(.9);
+ car.position.set(
+  (lane-2)*laneWidth,0,-105
+ );
+
+ scene.add(car);
+ traffic.push({
+  mesh:car,
+  speed:Math.random()*35+20
+ });
+}
+
+function removeTraffic(item){
+ scene.remove(item.mesh);
+ const i=traffic.indexOf(item);
+ if(i!==-1)traffic.splice(i,1);
+}
+
+// ------------------------------
+// OYUNU BAŞLAT
+// ------------------------------
+
+function clearWorld(){
+ for(const item of roadLines)scene.remove(item);
+ for(const item of scenery)scene.remove(item);
+ for(const item of traffic)scene.remove(item.mesh);
+
+ roadLines=[];
+ scenery=[];
+ traffic=[];
+
+ if(player){
+  scene.remove(player);
+  player=null;
+ }
+
+ if(particles){
+  scene.remove(particles);
+  particles.geometry.dispose();
+  particles.material.dispose();
+  particles=null;
+ }
 }
 
 function startGame(){
-for(const o of obstacles)scene.remove(o);
-obstacles=[];lane=2;steer=0;score=0;
+ selectedMap=$("map").value;
+ difficulty=$("difficulty").value;
 
-mapType=document.getElementById('mapPick').value;
-weather=document.getElementById('weatherPick').value;
+ clearWorld();
 
-const presets={cyan:'#06bfe9',red:'#f04455',gold:'#ffb52e',violet:'#985cff'};
-const colorHex=document.getElementById('paintPick').value||presets[document.getElementById('carPick').value];
-carColor=parseInt(colorHex.replace('#',''),16);
+ score=0;
+ distance=0;
+ worldTime=0;
+ spawnTimer=0;
+ playerX=0;
+ steering=0;
+ speed=settings[difficulty].speed;
 
-if(player)scene.remove(player);
-player=makeCar(carColor,true);
-player.position.set(0,0,playerZ);scene.add(player);
+ createRoad();
+ createWeather();
 
-applyEnvironment();
-speed=34;elapsed=0;spawnClock=.8;
-setScore(0);speedEl.textContent='204';
-player.position.x=0;player.rotation.z=0;
-state='playing';
-startScreen.classList.add('hidden');
-gameOver.classList.add('hidden');
-controls.classList.remove('hidden');
-hint.classList.remove('hidden');
+ player=createCar(colors[selectedCar],selectedCar);
+ player.position.set(0,0,5);
+ scene.add(player);
+
+ camera.position.set(0,5.2,11);
+ camera.lookAt(0,0,-8);
+
+ sunlight.intensity=selectedWeather==="rain"?1:
+ selectedWeather==="snow"?1.4:2;
+
+ $("menu").style.display="none";
+ $("endScreen").style.display="none";
+ $("pauseScreen").style.display="none";
+ $("hud").style.display="flex";
+ $("controls").style.display="flex";
+
+ $("weatherInfo").textContent=
+ selectedWeather==="day"?"☀️ GÜNDÜZ":
+ selectedWeather==="rain"?"🌧️ YAĞMURLU":
+ "❄️ KARLI";
+
+ running=true;
+ paused=false;
+ gameOver=false;
+ clock.getDelta();
 }
 
-function applyEnvironment(){
-const palettes={
-coast:{sky:0x8ed7ee,ground:0x477b59,road:0x26333d,fog:0x9acfe0},
-forest:{sky:0x738b87,ground:0x244c3a,road:0x222d2b,fog:0x829b91},
-city:{sky:0x111b3b,ground:0x171d31,road:0x202637,fog:0x28345a}
-};
-const p=palettes[mapType];
-scene.background=new THREE.Color(p.sky);
-scene.fog.color.setHex(weather==='rain'?0x566b78:weather==='snow'?0xb9c8d4:p.fog);
+// ------------------------------
+// KONTROLLER
+// ------------------------------
 
-scene.children.forEach(o=>{
-if(o.geometry?.type==='PlaneGeometry'&&o.geometry.parameters.width>100&&o.material?.color){
-o.material.color.setHex(weather==='snow'?0xb8cbd1:p.ground);
+function setSteering(value){
+ steering=value;
 }
-if(o.geometry?.type==='PlaneGeometry'&&o.geometry.parameters.width>10&&o.geometry.parameters.width<20&&o.material?.color){
-o.material.color.setHex(weather==='snow'?0x59636c:p.road);
+
+function bindButton(id,value){
+ const el=$(id);
+
+ el.addEventListener("pointerdown",e=>{
+  e.preventDefault();
+  el.setPointerCapture(e.pointerId);
+  setSteering(value);
+ });
+
+ const release=()=>{
+  if(steering===value)setSteering(0);
+ };
+
+ el.addEventListener("pointerup",release);
+ el.addEventListener("pointercancel",release);
+ el.addEventListener("lostpointercapture",release);
 }
+
+bindButton("left",-1);
+bindButton("right",1);
+
+window.addEventListener("keydown",e=>{
+ if(e.key==="ArrowLeft"||e.key==="a")steering=-1;
+ if(e.key==="ArrowRight"||e.key==="d")steering=1;
+
+ if(e.key==="Escape"&&running){
+  paused?resumeGame():pauseGame();
+ }
 });
 
-if(weather!=='day'){
-const geo=new THREE.BufferGeometry(),arr=[];
-for(let i=0;i<650;i++)arr.push((Math.random()-.5)*36,Math.random()*24-1,-Math.random()*190);
-geo.setAttribute('position',new THREE.Float32BufferAttribute(arr,3));
-const pts=new THREE.Points(geo,new THREE.PointsMaterial({
-color:weather==='snow'?0xffffff:0x9ac9e8,
-size:weather==='snow'?.13:.055,transparent:true,opacity:.8
-}));
-scene.add(pts);particles=[pts];
-}
-
-if(mapType==='city'){
-for(let i=0;i<28;i++){
-let h=5+Math.random()*18;
-let b=new THREE.Mesh(new THREE.BoxGeometry(3,h,4),new THREE.MeshStandardMaterial({color:0x202b4c,emissive:0x17234d,emissiveIntensity:.6}));
-b.position.set((i%2?1:-1)*(13+Math.random()*9),h/2,-i*9-10);
-scene.add(b);
-}
-}
-}
-
-function endGame(){
-state='over';
-if(score>best){
-best=score;localStorage.setItem('neonDriveBest',String(best));
-}
-bestEl.textContent=String(best).padStart(4,'0');
-document.getElementById('finalScore').textContent=score;
-document.getElementById('finalBest').textContent=best;
-gameOver.classList.remove('hidden');
-controls.classList.add('hidden');
-hint.classList.add('hidden');
-}
-
-document.getElementById('carPick').addEventListener('change',e=>{
-const presets={cyan:'#06bfe9',red:'#f04455',gold:'#ffb52e',violet:'#985cff'};
-document.getElementById('paintPick').value=presets[e.target.value];
+window.addEventListener("keyup",e=>{
+ if(
+  ["ArrowLeft","ArrowRight","a","d"].includes(e.key)
+ )steering=0;
 });
 
-document.getElementById('startBtn').addEventListener('click',startGame);
-document.getElementById('restartBtn').addEventListener('click',startGame);
+// Telefon ekranında kaydırma
+let touchStart=null;
 
-function animate(now){
-requestAnimationFrame(animate);
-const dt=Math.min((now-lastTime)/1000||0,.045);
-lastTime=now;
+canvas.addEventListener("touchstart",e=>{
+ if(!running||paused)return;
+ touchStart=e.touches[0].clientX;
+},{passive:true});
 
-if(state==='playing'){
-elapsed+=dt;
-speed=Math.min(34+elapsed*.72,58);
-const worldMove=speed*dt;
-spawnClock-=dt;
-if(spawnClock<=0){
-spawnObstacle();
-spawnClock=Math.max(.78,1.35-(speed-34)*.018)+Math.random()*.32;
-}
+canvas.addEventListener("touchmove",e=>{
+ if(touchStart===null||!running||paused)return;
 
-for(const dash of roadDashes){
-dash.position.z+=worldMove;
-if(dash.position.z>23)dash.position.z-=280;
-}
-for(const tree of scenery){
-tree.position.z+=worldMove;
-if(tree.position.z>48)tree.position.z-=270;
-}
+ const diff=e.touches[0].clientX-touchStart;
+ steering=Math.abs(diff)>8?Math.sign(diff):0;
+},{passive:true});
 
-if(steer!==0){
-player.position.x+=steer*7.2*dt;
-player.position.x=THREE.MathUtils.clamp(player.position.x,-7,7);
-}
-player.rotation.z=THREE.MathUtils.damp(player.rotation.z,-steer*.11,5,dt);
-camera.position.x=THREE.MathUtils.damp(camera.position.x,player.position.x*.32,2.5,dt);
-camera.lookAt(player.position.x*.17,.25,-9);
+canvas.addEventListener("touchend",()=>{
+ touchStart=null;
+ steering=0;
+});
 
-for(let i=obstacles.length-1;i>=0;i--){
-const o=obstacles[i];
-o.position.z+=worldMove;
-if(Math.abs(o.position.z-playerZ)<2.45&&Math.abs(o.position.x-player.position.x)<1.48){
-endGame();break;
-}
-if(o.position.z>13){
-scene.remove(o);obstacles.splice(i,1);setScore(score+100);
-}
-}
-speedEl.textContent=String(Math.round(speed*6));
+// ------------------------------
+// ÇARPIŞMA
+// ------------------------------
+
+function collision(){
+ if(!player)return false;
+
+ for(const item of traffic){
+  const car=item.mesh;
+
+  const dx=Math.abs(car.position.x-player.position.x);
+  const dz=Math.abs(car.position.z-player.position.z);
+
+  if(dx<1.35&&dz<2.5)return true;
+ }
+
+ return false;
 }
 
-if(particles.length&&state==='playing'){
-const a=particles[0].geometry.attributes.position;
-for(let i=0;i<a.count;i++){
-a.setY(i,a.getY(i)-(weather==='snow'?dt*4:dt*19));
-a.setZ(i,a.getZ(i)+dt*speed*.65);
-if(a.getY(i)<0){a.setY(i,23);a.setZ(i,-Math.random()*190)}
-}
-a.needsUpdate=true;
-}
-if(renderer&&scene)renderer.render(scene,camera);
+// ------------------------------
+// OYUN SONU
+// ------------------------------
+
+function finishGame(){
+ running=false;
+ gameOver=true;
+ steering=0;
+
+ $("controls").style.display="none";
+ $("hud").style.display="none";
+ $("weatherInfo").textContent="";
+
+ const final=Math.floor(score);
+ const best=Math.max(
+  Number(localStorage.getItem("neonBest")||0),
+  final
+ );
+
+ localStorage.setItem("neonBest",best);
+
+ $("finalScore").textContent="SKOR: "+final;
+ $("bestScore").textContent="EN İYİ SKOR: "+best;
+
+ $("endScreen").style.display="flex";
 }
 
-try{init()}catch(err){
-loading.textContent='3D OYUN YÜKLENEMEDİ. İnternet bağlantını kontrol edip sayfayı yenile.';
-console.error(err);
+function pauseGame(){
+ if(!running||paused)return;
+ paused=true;
+ steering=0;
+ $("pauseScreen").style.display="flex";
 }
+
+function resumeGame(){
+ paused=false;
+ $("pauseScreen").style.display="none";
+ clock.getDelta();
+}
+
+function backToMenu(){
+ running=false;
+ paused=false;
+ steering=0;
+
+ clearWorld();
+
+ $("menu").style.display="flex";
+ $("pauseScreen").style.display="none";
+ $("endScreen").style.display="none";
+ $("hud").style.display="none";
+ $("controls").style.display="none";
+ $("weatherInfo").textContent="";
+}
+
+// ------------------------------
+// ARAYÜZ SEÇİMLERİ
+// ------------------------------
+
+$("cars").addEventListener("click",e=>{
+ const choice=e.target.closest("[data-car]");
+ if(!choice)return;
+
+ selectedCar=Number(choice.dataset.car);
+
+ document.querySelectorAll("[data-car]").forEach(el=>{
+  el.classList.toggle("active",el===choice);
+ });
+});
+
+$("weather").addEventListener("click",e=>{
+ const choice=e.target.closest("[data-weather]");
+ if(!choice)return;
+
+ selectedWeather=choice.dataset.weather;
+
+ document.querySelectorAll("[data-weather]").forEach(el=>{
+  el.classList.toggle("active",el===choice);
+ });
+});
+
+$("start").onclick=startGame;
+$("pause").onclick=pauseGame;
+$("resume").onclick=resumeGame;
+$("retry").onclick=startGame;
+$("mainMenu").onclick=backToMenu;
+$("pauseMenu").onclick=backToMenu;
+
+// ------------------------------
+// OYUN DÖNGÜSÜ
+// ------------------------------
+
+function updateGame(dt){
+ if(!running||paused)return;
+
+ worldTime+=dt;
+
+ const config=settings[difficulty];
+
+ // Yumuşak direksiyon
+ playerX+=steering*dt*5.2;
+ playerX=Math.max(-roadWidth/2+1,Math.min(
+  roadWidth/2-1,playerX
+ ));
+
+ player.position.x+=(playerX-player.position.x)*Math.min(1,dt*12);
+
+ // Viraj hissi
+ player.rotation.z=-steering*.07;
+ player.rotation.y=-steering*.025;
+
+ // Tekerlek animasyonu
+ for(const wheel of player.userData.wheels){
+  wheel.rotation.x+=speed*dt*.035;
+ }
+
+ // Trafik üretimi
+ spawnTimer+=dt;
+ const interval=config.spawn*
+ Math.max(.55,config.speed/speed);
+
+ if(spawnTimer>interval){
+  spawnTimer=0;
+  spawnTraffic();
+ }
+
+ // Trafik hareketi
+ for(const item of [...traffic]){
+  item.mesh.position.z+=
+   (speed-item.speed)*dt*.12;
+
+  if(item.mesh.position.z>14){
+   removeTraffic(item);
+   score+=100;
+  }
+ }
+
+ // Yol hareketi
+ const roadSpeed=speed*dt*.12;
+
+ for(const line of roadLines){
+  line.position.z+=roadSpeed;
+
+  if(line.position.z>15)line.position.z-=260;
+ }
+
+ // Çevre hareketi
+ for(const obj of scenery){
+  if(obj!==road){
+   obj.position.z+=roadSpeed;
+
+   if(obj.position.z>20)obj.position.z-=270;
+  }
+ }
+
+ updateWeather(dt);
+
+ // Kamera
+ camera.position.x+=
+  (player.position.x*.25-camera.position.x)*dt*2.5;
+
+ camera.lookAt(player.position.x*.2,0,-8);
+
+ // İlerleme
+ distance+=speed*dt/3.6;
+ score+=dt*speed*.08;
+
+ speed=Math.min(270,speed+dt*1.3);
+
+ $("speed").textContent=Math.floor(speed);
+ $("distance").textContent=Math.floor(distance);
+ $("score").textContent=Math.floor(score);
+
+ if(collision())finishGame();
+}
+
+// ------------------------------
+// ANİMASYON
+// ------------------------------
+
+function animate(){
+ requestAnimationFrame(animate);
+
+ const dt=Math.min(clock.getDelta(),.05);
+
+ updateGame(dt);
+
+ renderer.render(scene,camera);
+}
+
+animate();
+
+// ------------------------------
+// EKRAN BOYUTU
+// ------------------------------
+
+window.addEventListener("resize",()=>{
+ camera.aspect=innerWidth/innerHeight;
+ camera.updateProjectionMatrix();
+
+ renderer.setSize(innerWidth,innerHeight);
+ renderer.setPixelRatio(Math.min(devicePixelRatio,1.8));
+});
+
+// Başlangıç sahnesi
+scene.background=new THREE.Color(0x091522);
+camera.lookAt(0,0,0);
+
 </script>
 </body>
 </html>
+
+<style>
+/* ==========================================
+   NEON DRIVE - ADVANCED GRAPHICS
+========================================== */
+
+* {
+  -webkit-user-select: none !important;
+  user-select: none !important;
+  -webkit-touch-callout: none !important;
+  -webkit-tap-highlight-color: transparent !important;
+}
+
+button,
+#left,
+#right,
+.steer {
+  -webkit-user-select: none !important;
+  user-select: none !important;
+  -webkit-touch-callout: none !important;
+  touch-action: none !important;
+  outline: none;
+}
+
+body {
+  overscroll-behavior: none;
+}
+
+#left:active,
+#right:active {
+  background: #00eaffaa;
+  box-shadow: 0 0 25px #00eaff;
+}
+
+#colorStudio {
+  margin-top: 16px;
+  padding: 15px;
+  border: 1px solid #174c67;
+  border-radius: 15px;
+  background: #101f30;
+}
+
+.colorGrid {
+  display: grid;
+  grid-template-columns: repeat(5,1fr);
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.colorButton {
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 3px solid #ffffff55;
+  padding: 0;
+}
+
+.colorButton.selected {
+  border: 3px solid white;
+  box-shadow: 0 0 15px #00eaff;
+}
+
+#crashFlash {
+  position: fixed;
+  inset: 0;
+  background: #ff2424;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 10;
+}
+
+#damageText {
+  position: absolute;
+  top: 43%;
+  width: 100%;
+  text-align: center;
+  font-size: 30px;
+  font-weight: 1000;
+  color: white;
+  text-shadow: 0 0 20px red;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 11;
+}
+
+#colorPicker {
+  width: 100%;
+  height: 45px;
+  background: transparent;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+
+#graphicsLabel {
+  color: #00eaff;
+  font-size: 11px;
+  letter-spacing: 2px;
+}
+
+</style>
+
+<div id="crashFlash"></div>
+<div id="damageText">ÇARPIŞMA!</div>
+
+<script>
+(() => {
+"use strict";
+
+/* ==========================================
+   1. IPHONE TOUCH FIX
+========================================== */
+
+document.addEventListener("contextmenu", e => {
+  if (
+    e.target.closest("button") ||
+    e.target.closest("#controls")
+  ) {
+    e.preventDefault();
+  }
+}, {capture:true});
+
+document.addEventListener("selectstart", e => {
+  if (
+    e.target.closest("button") ||
+    e.target.closest("#controls")
+  ) {
+    e.preventDefault();
+  }
+}, {capture:true});
+
+document.addEventListener("gesturestart", e => {
+  if (e.target.closest("#controls")) {
+    e.preventDefault();
+  }
+}, {passive:false});
+
+document.addEventListener("touchstart", e => {
+  if (e.target.closest("#controls")) {
+    e.preventDefault();
+  }
+}, {passive:false});
+
+document.addEventListener("touchmove", e => {
+  if (e.target.closest("#controls")) {
+    e.preventDefault();
+  }
+}, {passive:false});
+
+document.addEventListener("touchend", e => {
+  if (e.target.closest("#controls")) {
+    e.preventDefault();
+  }
+}, {passive:false});
+
+/* ==========================================
+   2. ADVANCED GRAPHICS SETTINGS
+========================================== */
+
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+renderer.outputEncoding = THREE.sRGBEncoding;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.15;
+
+sunlight.castShadow = true;
+
+sunlight.shadow.mapSize.width = 1024;
+sunlight.shadow.mapSize.height = 1024;
+
+sunlight.shadow.camera.near = 0.5;
+sunlight.shadow.camera.far = 80;
+
+sunlight.shadow.camera.left = -30;
+sunlight.shadow.camera.right = 30;
+sunlight.shadow.camera.top = 30;
+sunlight.shadow.camera.bottom = -30;
+
+renderer.setPixelRatio(
+  Math.min(window.devicePixelRatio, 1.5)
+);
+
+/* ==========================================
+   3. COLOR STUDIO
+========================================== */
+
+const colorStudio = document.createElement("div");
+
+colorStudio.id = "colorStudio";
+
+colorStudio.innerHTML = `
+  <div id="graphicsLabel">
+    ARAÇ RENK STÜDYOSU
+  </div>
+
+  <div class="colorGrid" id="advancedColors">
+
+    <button class="colorButton selected"
+      style="background:#00dfff"
+      data-color="#00dfff"></button>
+
+    <button class="colorButton"
+      style="background:#ff2020"
+      data-color="#ff2020"></button>
+
+    <button class="colorButton"
+      style="background:#ffffff"
+      data-color="#ffffff"></button>
+
+    <button class="colorButton"
+      style="background:#a020f0"
+      data-color="#a020f0"></button>
+
+    <button class="colorButton"
+      style="background:#ffd000"
+      data-color="#ffd000"></button>
+
+    <button class="colorButton"
+      style="background:#00cc66"
+      data-color="#00cc66"></button>
+
+    <button class="colorButton"
+      style="background:#ff7700"
+      data-color="#ff7700"></button>
+
+    <button class="colorButton"
+      style="background:#111111"
+      data-color="#111111"></button>
+
+    <button class="colorButton"
+      style="background:#607d8b"
+      data-color="#607d8b"></button>
+
+    <button class="colorButton"
+      style="background:#ff69b4"
+      data-color="#ff69b4"></button>
+
+  </div>
+
+  <div style="margin-top:14px;color:#00eaff;font-size:11px">
+    ÖZEL RENK
+  </div>
+
+  <input type="color" id="customCarColor"
+    value="#00dfff">
+`;
+
+$("menu").querySelector(".panel").appendChild(colorStudio);
+
+let advancedCarColor = colors[selectedCar];
+
+function paintCar(car,color) {
+  if(!car)return;
+
+  car.traverse(object => {
+    if(!object.isMesh)return;
+
+    if(object.userData.paintable) {
+      object.material.color.set(color);
+    }
+  });
+
+  advancedCarColor = color;
+}
+
+$("advancedColors").addEventListener("click",e => {
+  const button = e.target.closest("[data-color]");
+
+  if(!button)return;
+
+  const color = button.dataset.color;
+
+  document.querySelectorAll(".colorButton").forEach(el => {
+    el.classList.toggle("selected",el===button);
+  });
+
+  advancedCarColor = color;
+
+  if(player)paintCar(player,color);
+});
+
+$("customCarColor").addEventListener("input",e => {
+  advancedCarColor=e.target.value;
+
+  document.querySelectorAll(".colorButton").forEach(el => {
+    el.classList.remove("selected");
+  });
+
+  if(player)paintCar(player,advancedCarColor);
+});
+
+/* ==========================================
+   4. ADVANCED CAR MODEL
+========================================== */
+
+const originalCreateCar = createCar;
+
+function advancedMaterial(color,metalness,roughness) {
+  return new THREE.MeshStandardMaterial({
+    color:color,
+    metalness:metalness,
+    roughness:roughness
+  });
+}
+
+function addCarPart(car,geometry,material,x,y,z) {
+  const mesh = new THREE.Mesh(geometry,material);
+
+  mesh.position.set(x,y,z);
+
+  mesh.castShadow=true;
+  mesh.receiveShadow=true;
+
+  car.add(mesh);
+
+  return mesh;
+}
+
+function createAdvancedCar(color,type=0) {
+
+  const car=originalCreateCar(color,type);
+
+  const bodyMaterial=advancedMaterial(
+    color,.82,.24
+  );
+
+  const blackMaterial=advancedMaterial(
+    0x111820,.35,.3
+  );
+
+  const chromeMaterial=advancedMaterial(
+    0x9baab7,.95,.2
+  );
+
+  const glassMaterial=new THREE.MeshPhysicalMaterial({
+    color:0x142d43,
+    metalness:.35,
+    roughness:.12,
+    transparent:true,
+    opacity:.92
+  });
+
+  const neonMaterial=new THREE.MeshBasicMaterial({
+    color:color
+  });
+
+  // Kaporta yan detayları
+
+  for(const side of [-1,1]) {
+
+    addCarPart(
+      car,
+      new THREE.BoxGeometry(.06,.16,1.65),
+      bodyMaterial,
+      side*.71,.62,0
+    );
+
+    // Yan ayna
+
+    const mirror=addCarPart(
+      car,
+      new THREE.BoxGeometry(.19,.11,.22),
+      blackMaterial,
+      side*.78,1.05,.55
+    );
+
+    mirror.rotation.y=side*.15;
+
+    // Yan sinyal
+
+    addCarPart(
+      car,
+      new THREE.BoxGeometry(.035,.07,.2),
+      new THREE.MeshBasicMaterial({color:0xffbd35}),
+      side*.75,.8,.83
+    );
+
+    // Yan etek
+
+    addCarPart(
+      car,
+      new THREE.BoxGeometry(.08,.12,1.7),
+      blackMaterial,
+      side*.73,.39,0
+    );
+
+  }
+
+  // Ön tampon
+
+  addCarPart(
+    car,
+    new THREE.BoxGeometry(1.42,.16,.15),
+    blackMaterial,
+    0,.48,1.29
+  );
+
+  // Arka tampon
+
+  addCarPart(
+    car,
+    new THREE.BoxGeometry(1.42,.16,.15),
+    blackMaterial,
+    0,.48,-1.29
+  );
+
+  // Ön ızgara
+
+  addCarPart(
+    car,
+    new THREE.BoxGeometry(.52,.17,.035),
+    blackMaterial,
+    0,.59,1.37
+  );
+
+  // Ön ızgara çizgileri
+
+  for(let i=0;i<5;i++) {
+
+    addCarPart(
+      car,
+      new THREE.BoxGeometry(.035,.13,.025),
+      chromeMaterial,
+      -.2+i*.1,.59,1.395
+    );
+
+  }
+
+  // Cam detayları
+
+  addCarPart(
+    car,
+    new THREE.BoxGeometry(1.03,.035,.04),
+    glassMaterial,
+    0,1.42,.34
+  );
+
+  // Arka cam
+
+  addCarPart(
+    car,
+    new THREE.BoxGeometry(.95,.035,.04),
+    glassMaterial,
+    0,1.38,-.72
+  );
+
+  // Kapı çizgileri
+
+  for(const side of [-1,1]) {
+
+    for(const z of [-.4,.35]) {
+
+      addCarPart(
+        car,
+        new THREE.BoxGeometry(.025,.34,.018),
+        blackMaterial,
+        side*.722,.75,z
+      );
+
+    }
+
+    // Kapı kolu
+
+    addCarPart(
+      car,
+      new THREE.BoxGeometry(.035,.045,.15),
+      chromeMaterial,
+      side*.74,.87,.15
+    );
+
+  }
+
+  // Far çerçeveleri
+
+  for(const side of [-1,1]) {
+
+    const headlight=addCarPart(
+      car,
+      new THREE.BoxGeometry(.38,.17,.055),
+      new THREE.MeshBasicMaterial({
+        color:0xeaffff
+      }),
+      side*.45,.88,1.34
+    );
+
+    headlight.userData.light=true;
+
+  }
+
+  // Arka stop lambaları
+
+  for(const side of [-1,1]) {
+
+    const rearLight=addCarPart(
+      car,
+      new THREE.BoxGeometry(.38,.17,.05),
+      new THREE.MeshBasicMaterial({
+        color:0xff1111
+      }),
+      side*.45,.82,-1.34
+    );
+
+    rearLight.userData.rearLight=true;
+
+  }
+
+  // Jant detayları
+
+  for(const side of [-1,1]) {
+
+    for(const z of [-.85,.85]) {
+
+      const rim=addCarPart(
+        car,
+        new THREE.CylinderGeometry(.16,.16,.19,16),
+        chromeMaterial,
+        side*.79,.38,z
+      );
+
+      rim.rotation.z=Math.PI/2;
+
+      // Jant göbeği
+
+      const center=addCarPart(
+        car,
+        new THREE.CylinderGeometry(.055,.055,.2,12),
+        blackMaterial,
+        side*.8,.38,z
+      );
+
+      center.rotation.z=Math.PI/2;
+
+      // Jant kolları
+
+      for(let i=0;i<5;i++) {
+
+        const spoke=addCarPart(
+          car,
+          new THREE.BoxGeometry(.025,.26,.025),
+          chromeMaterial,
+          side*.81,.38,z
+        );
+
+        spoke.rotation.x=i*Math.PI/5;
+
+      }
+
+    }
+
+  }
+
+  // Spoiler
+
+  if(type!==5) {
+
+    addCarPart(
+      car,
+      new THREE.BoxGeometry(.12,.42,.12),
+      blackMaterial,
+      -.48,1.1,-1.05
+    );
+
+    addCarPart(
+      car,
+      new THREE.BoxGeometry(.12,.42,.12),
+      blackMaterial,
+      .48,1.1,-1.05
+    );
+
+    addCarPart(
+      car,
+      new THREE.BoxGeometry(1.3,.1,.3),
+      bodyMaterial,
+      0,1.34,-1.08
+    );
+
+  }
+
+  // Egzoz
+
+  for(const side of [-1,1]) {
+
+    const exhaust=addCarPart(
+      car,
+      new THREE.CylinderGeometry(.07,.07,.17,12),
+      chromeMaterial,
+      side*.4,.43,-1.38
+    );
+
+    exhaust.rotation.x=Math.PI/2;
+
+  }
+
+  // Alt neon aydınlatma
+
+  const glow=new THREE.PointLight(color,1.1,4);
+
+  glow.position.set(0,.25,0);
+
+  car.add(glow);
+
+  car.userData.bodyMaterial=bodyMaterial;
+  car.userData.neon=glow;
+
+  car.userData.paintable=[];
+
+  car.traverse(object => {
+    if(object.isMesh && object.material===bodyMaterial) {
+      object.userData.paintable=true;
+      car.userData.paintable.push(object);
+    }
+  });
+
+  return car;
+}
+
+/* ==========================================
+   5. YENİ ARABA SİSTEMİNİ BAĞLA
+========================================== */
+
+createCar = function(color,type=0) {
+  return createAdvancedCar(color,type);
+};
+
+/* ==========================================
+   6. ARABA RENGİNİ KORU
+========================================== */
+
+const originalStartGame = startGame;
+
+startGame = function() {
+  originalStartGame();
+
+  if(player) {
+    paintCar(player,advancedCarColor);
+  }
+};
+
+/* ==========================================
+   7. ÇARPIŞMA PARÇACIKLARI
+========================================== */
+
+let crashParticles=[];
+
+function createCrashParticle(position,color) {
+
+  const geometry=new THREE.SphereGeometry(
+    .045+Math.random()*.09,6,6
+  );
+
+  const material=new THREE.MeshBasicMaterial({
+    color:color,
+    transparent:true
+  });
+
+  const mesh=new THREE.Mesh(geometry,material);
+
+  mesh.position.copy(position);
+
+  scene.add(mesh);
+
+  crashParticles.push({
+    mesh:mesh,
+    velocity:new THREE.Vector3(
+      (Math.random()-.5)*9,
+      Math.random()*8,
+      (Math.random()-.5)*9
+    ),
+    life:1
+  });
+
+}
+
+function createCrashExplosion(position) {
+
+  const colors=[
+    0xff3300,
+    0xffaa00,
+    0xffeeaa,
+    0xffffff,
+    0x888888
+  ];
+
+  for(let i=0;i<65;i++) {
+
+    const color=colors[
+      Math.floor(Math.random()*colors.length)
+    ];
+
+    createCrashParticle(position,color);
+
+  }
+
+}
+
+function updateCrashParticles(dt) {
+
+  for(let i=crashParticles.length-1;i>=0;i--) {
+
+    const particle=crashParticles[i];
+
+    particle.life-=dt*1.5;
+
+    particle.velocity.y-=dt*10;
+
+    particle.mesh.position.addScaledVector(
+      particle.velocity,dt
+    );
+
+    particle.mesh.scale.multiplyScalar(.985);
+
+    particle.mesh.material.opacity=Math.max(
+      0,particle.life
+    );
+
+    if(particle.life<=0) {
+
+      scene.remove(particle.mesh);
+
+      particle.mesh.geometry.dispose();
+      particle.mesh.material.dispose();
+
+      crashParticles.splice(i,1);
+
+    }
+
+  }
+
+}
+
+/* ==========================================
+   8. CRASH SCREEN EFFECT
+========================================== */
+
+function crashVisual() {
+
+  const flash=$("crashFlash");
+  const text=$("damageText");
+
+  flash.style.transition="none";
+  flash.style.opacity=".65";
+
+  text.style.transition="none";
+  text.style.opacity="1";
+
+  setTimeout(()=>{
+    flash.style.transition="opacity .7s";
+    flash.style.opacity="0";
+
+    text.style.transition="opacity .8s";
+    text.style.opacity="0";
+  },80);
+
+}
+
+/* ==========================================
+   9. IMPROVED CAMERA SHAKE
+========================================== */
+
+let cameraShake=0;
+
+function shakeCamera(amount) {
+  cameraShake=Math.max(cameraShake,amount);
+}
+
+function updateCameraShake(dt) {
+
+  if(cameraShake<=0)return;
+
+  const strength=cameraShake;
+
+  camera.position.x+=
+    (Math.random()-.5)*strength;
+
+  camera.position.y+=
+    (Math.random()-.5)*strength;
+
+  cameraShake=Math.max(0,cameraShake-dt*2.5);
+
+}
+
+/* ==========================================
+   10. CRASH SYSTEM OVERRIDE
+========================================== */
+
+const originalFinishGame=finishGame;
+
+finishGame=function() {
+
+  if(gameOver)return;
+
+  if(player) {
+
+    const position=player.position.clone();
+
+    position.y+=.8;
+
+    createCrashExplosion(position);
+
+  }
+
+  crashVisual();
+  shakeCamera(.55);
+
+  running=false;
+  steering=0;
+
+  $("controls").style.display="none";
+
+  setTimeout(()=>{
+
+    originalFinishGame();
+
+  },650);
+
+};
+
+/* ==========================================
+   11. ADVANCED ROAD MATERIALS
+========================================== */
+
+function createRoadMaterial() {
+
+  const material=new THREE.MeshStandardMaterial({
+    color:selectedWeather==="rain"?
+      0x202b36:0x292e36,
+    roughness:selectedWeather==="rain"?.22:.85,
+    metalness:selectedWeather==="rain"?.35:.05
+  });
+
+  return material;
+
+}
+
+/* ==========================================
+   12. ROAD REFLECTION DETAILS
+========================================== */
+
+function createRoadReflection() {
+
+  if(!road)return;
+
+  if(selectedWeather!=="rain")return;
+
+  const reflectionMaterial=
+    new THREE.MeshBasicMaterial({
+      color:0x477c9b,
+      transparent:true,
+      opacity:.13
+    });
+
+  for(let i=0;i<18;i++) {
+
+    const reflection=new THREE.Mesh(
+      new THREE.PlaneGeometry(
+        .5+Math.random()*1.5,
+        2+Math.random()*5
+      ),
+      reflectionMaterial
+    );
+
+    reflection.rotation.x=-Math.PI/2;
+
+    reflection.position.set(
+      (Math.random()-.5)*roadWidth,
+      .005,
+      -Math.random()*220
+    );
+
+    scene.add(reflection);
+
+    scenery.push(reflection);
+
+  }
+
+}
+
+/* ==========================================
+   13. ROAD EDGE LIGHTS
+========================================== */
+
+function createRoadLights() {
+
+  for(const side of [-1,1]) {
+
+    for(let i=0;i<20;i++) {
+
+      const lamp=new THREE.Group();
+
+      const pole=new THREE.Mesh(
+        new THREE.CylinderGeometry(
+          .045,.07,4,8
+        ),
+        advancedMaterial(0x64717e,.6,.4)
+      );
+
+      pole.position.y=2;
+
+      lamp.add(pole);
+
+      const bulb=new THREE.Mesh(
+        new THREE.SphereGeometry(.13,8,8),
+        new THREE.MeshBasicMaterial({
+          color:selectedMap==="city"?
+            0x00dfff:0xffedb0
+        })
+      );
+
+      bulb.position.y=4;
+
+      lamp.add(bulb);
+
+      lamp.position.set(
+        side*(roadWidth/2+1.5),
+        0,
+        -i*13
+      );
+
+      scene.add(lamp);
+
+      scenery.push(lamp);
+
+    }
+
+  }
+
+}
+
+/* ==========================================
+   14. ENHANCED ENVIRONMENT
+========================================== */
+
+function createEnvironmentDetails() {
+
+  createRoadReflection();
+  createRoadLights();
+
+}
+
+/* ==========================================
+   15. ENHANCED LIGHTING
+========================================== */
+
+function updateLighting() {
+
+  if(selectedWeather==="day") {
+
+    sunlight.intensity=2.2;
+    renderer.toneMappingExposure=1.15;
+
+  }
+
+  if(selectedWeather==="rain") {
+
+    sunlight.intensity=.85;
+    renderer.toneMappingExposure=.9;
+
+  }
+
+  if(selectedWeather==="snow") {
+
+    sunlight.intensity=1.45;
+    renderer.toneMappingExposure=1.05;
+
+  }
+
+}
+
+/* ==========================================
+   16. ADVANCED PLAYER LIGHTS
+========================================== */
+
+function addPlayerLights() {
+
+  if(!player)return;
+
+  const leftLight=new THREE.SpotLight(
+    0xeafaff,1.5,35,.45,.5,1
+  );
+
+  leftLight.position.set(-.45,.85,1.3);
+
+  const rightLight=new THREE.SpotLight(
+    0xeafaff,1.5,35,.45,.5,1
+  );
+
+  rightLight.position.set(.45,.85,1.3);
+
+  player.add(leftLight);
+  player.add(rightLight);
+
+}
+
+/* ==========================================
+   17. SPEED EFFECT
+========================================== */
+
+let speedEffect=0;
+
+function updateSpeedEffect() {
+
+  if(speed>200) {
+    speedEffect=Math.min(1,speedEffect+.02);
+  } else {
+    speedEffect=Math.max(0,speedEffect-.02);
+  }
+
+  camera.fov=65+speedEffect*5;
+
+  camera.updateProjectionMatrix();
+
+}
+
+/* ==========================================
+   18. ADVANCED CAR ANIMATION
+========================================== */
+
+function updateCarAnimation(dt) {
+
+  if(!player)return;
+
+  player.position.y=
+    Math.sin(performance.now()*.006)*.012;
+
+  player.rotation.z+=
+    ( -steering*.035-player.rotation.z
+    )*Math.min(1,dt*5);
+
+  if(player.userData.neon) {
+
+    player.userData.neon.intensity=
+      .9+Math.sin(performance.now()*.005)*.2;
+
+  }
+
+}
+
+/* ==========================================
+   19. ADVANCED TRAFFIC LIGHTS
+========================================== */
+
+function addTrafficDetails(car) {
+
+  car.traverse(object=>{
+
+    if(!object.isMesh)return;
+
+    if(object.material&&object.material.color) {
+
+      object.material.roughness=.35;
+
+      object.material.metalness=.25;
+
+    }
+
+  });
+
+}
+
+/* ==========================================
+   20. ADVANCED UI FEEDBACK
+========================================== */
+
+function updateAdvancedHUD() {
+
+  if(!running)return;
+
+  const speedValue=Math.floor(speed);
+
+  $("speed").style.color=
+    speedValue>220?"#ff5252":
+    speedValue>170?"#ffd54f":
+    "#00eaff";
+
+}
+
+/* ==========================================
+   21. PERFORMANCE CLEANUP
+========================================== */
+
+function cleanupAdvancedParticles() {
+
+  if(crashParticles.length>250) {
+
+    const particle=crashParticles.shift();
+
+    scene.remove(particle.mesh);
+
+    particle.mesh.geometry.dispose();
+    particle.mesh.material.dispose();
+
+  }
+
+}
+
+/* ==========================================
+   22. ENHANCED START
+========================================== */
+
+const advancedStartGame=startGame;
+
+startGame=function() {
+
+  advancedStartGame();
+
+  updateLighting();
+
+  createEnvironmentDetails();
+
+  addPlayerLights();
+
+  if(player) {
+    paintCar(player,advancedCarColor);
+  }
+
+};
+
+/* ==========================================
+   23. TRAFFIC MODEL ENHANCEMENT
+========================================== */
+
+const oldSpawnTraffic=spawnTraffic;
+
+spawnTraffic=function() {
+
+  oldSpawnTraffic();
+
+  const last=traffic[traffic.length-1];
+
+  if(last) {
+    addTrafficDetails(last.mesh);
+  }
+
+};
+
+/* ==========================================
+   24. ADVANCED FRAME LOOP
+========================================== */
+
+function advancedFrameUpdate(dt) {
+
+  updateCrashParticles(dt);
+
+  updateCameraShake(dt);
+
+  updateSpeedEffect();
+
+  updateAdvancedHUD();
+
+  if(running) {
+    updateCarAnimation(dt);
+  }
+
+  cleanupAdvancedParticles();
+
+}
+
+/* ==========================================
+   25. ORIGINAL GAME LOOP INTEGRATION
+========================================== */
+
+const oldAnimate=animate;
+
+// Eski animasyon döngüsü korunur.
+// Geliştirme işlemleri ayrı bir döngüde yürütülür.
+
+let advancedLastTime=performance.now();
+
+function advancedAnimationLoop(now) {
+
+  const dt=Math.min(
+    (now-advancedLastTime)/1000,.05
+  );
+
+  advancedLastTime=now;
+
+  advancedFrameUpdate(dt);
+
+  requestAnimationFrame(advancedAnimationLoop);
+
+}
+
+requestAnimationFrame(advancedAnimationLoop);
+
+/* ==========================================
+   26. RESPONSIVE DISPLAY
+========================================== */
+
+function updateAdvancedDisplay() {
+
+  const mobile=window.innerWidth<600;
+
+  renderer.setPixelRatio(
+    Math.min(
+      window.devicePixelRatio,
+      mobile?1.5:2
+    )
+  );
+
+  renderer.setSize(
+    window.innerWidth,
+    window.innerHeight
+  );
+
+  camera.aspect=
+    window.innerWidth/window.innerHeight;
+
+  camera.updateProjectionMatrix();
+
+}
+
+window.addEventListener(
+  "resize",updateAdvancedDisplay
+);
+
+/* ==========================================
+   27. FINAL INITIALIZATION
+========================================== */
+
+updateLighting();
+
+console.log(
+  "NEON DRIVE GRAPHICS EXPANSION LOADED"
+);
+
+})();
+</script>
