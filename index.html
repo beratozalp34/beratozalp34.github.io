@@ -1,0 +1,306 @@
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>NEON DRIVE 2.0</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#080d19;color:white;
+ font-family:Arial,sans-serif;
+ overflow:hidden;touch-action:none
+}
+#game{width:100vw;height:100dvh;display:block}
+#menu{
+ position:absolute;inset:0;
+ background:linear-gradient(#07111de8,#101b2bee);
+ display:flex;flex-direction:column;
+ align-items:center;justify-content:center;
+ padding:20px;overflow:auto
+}
+h1{color:#00eaff;font-size:35px;margin:5px}
+h2{font-size:19px;margin:12px}
+select,button{
+ background:#172b40;color:white;
+ border:1px solid #00d9ff;
+ border-radius:12px;padding:13px;
+ font-size:16px;margin:6px
+}
+#start{background:#00bcd4;color:#00131c;font-weight:bold;width:220px}
+#hud{
+ position:absolute;top:12px;left:12px;right:12px;
+ display:none;justify-content:space-between;
+ pointer-events:none;font-weight:bold;
+ text-shadow:0 2px 5px black
+}
+#controls{
+ display:none;position:absolute;bottom:25px;
+ width:100%;justify-content:space-around;
+}
+.control{
+ width:90px;height:75px;border-radius:20px;
+ background:#00bcd488;border:2px solid white;
+ font-size:30px;touch-action:none
+}
+</style>
+</head>
+<body>
+
+<canvas id="game"></canvas>
+
+<div id="menu">
+<h1>NEON DRIVE</h1>
+<p>3D HIGHWAY EXPERIENCE</p>
+
+<h2>ARABA SEÇ</h2>
+<select id="car">
+<option value="#00d9ff">Neon GT - Mavi</option>
+<option value="#ff3030">Red Phantom - Kırmızı</option>
+<option value="#eeeeee">White Storm - Beyaz</option>
+<option value="#b84dff">Purple X - Mor</option>
+</select>
+
+<h2>HARİTA SEÇ</h2>
+<select id="map">
+<option value="city">Neon Şehir</option>
+<option value="forest">Sisli Orman</option>
+<option value="coast">Sahil Otoyolu</option>
+</select>
+
+<h2>HAVA DURUMU</h2>
+<select id="weather">
+<option value="day">Gündüz</option>
+<option value="rain">Yağmurlu</option>
+<option value="snow">Karlı</option>
+</select>
+
+<button id="start">YARIŞA BAŞLA</button>
+</div>
+
+<div id="hud">
+<span id="speed">0 KM/H</span>
+<span id="score">SKOR: 0</span>
+</div>
+
+<div id="controls">
+<button class="control" id="left">◀</button>
+<button class="control" id="right">▶</button>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const canvas=document.getElementById("game");
+const scene=new THREE.Scene();
+const camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,1000);
+camera.position.set(0,5,10);
+camera.lookAt(0,0,0);
+
+const renderer=new THREE.WebGLRenderer({canvas,antialias:true});
+renderer.setSize(innerWidth,innerHeight);
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+
+scene.add(new THREE.HemisphereLight(0xffffff,0x333344,2));
+const light=new THREE.DirectionalLight(0xffffff,2);
+light.position.set(5,10,5);
+scene.add(light);
+
+let player,traffic=[];
+let playing=false,score=0,speed=0;
+let lanePosition=0,target=0;
+let leftHeld=false,rightHeld=false;
+let roadLines=[];
+let weather="day",map="city";
+
+function material(color){
+ return new THREE.MeshStandardMaterial({color,roughness:.65});
+}
+
+function makeCar(color){
+ const group=new THREE.Group();
+
+ const body=new THREE.Mesh(
+ new THREE.BoxGeometry(1.35,.55,2.5),
+ material(color));
+ body.position.y=.65;
+ group.add(body);
+
+ const top=new THREE.Mesh(
+ new THREE.BoxGeometry(1.05,.55,1.15),
+ material(0x17202b));
+ top.position.set(0,1.12,-.15);
+ group.add(top);
+
+ for(let x of [-.72,.72]){
+  for(let z of [-.75,.75]){
+   const wheel=new THREE.Mesh(
+    new THREE.CylinderGeometry(.25,.25,.18,16),
+    material(0x111111));
+   wheel.rotation.z=Math.PI/2;
+   wheel.position.set(x,.35,z);
+   group.add(wheel);
+  }
+ }
+
+ return group;
+}
+
+function buildWorld(){
+ scene.background=new THREE.Color(
+ weather==="rain"?0x344354:
+ weather==="snow"?0xc4d6e4:0x6bb8ed
+ );
+
+ const ground=new THREE.Mesh(
+ new THREE.PlaneGeometry(200,500),
+ material(map==="forest"?0x183b22:
+ map==="coast"?0x287d80:0x333333)
+ );
+ ground.rotation.x=-Math.PI/2;
+ ground.position.y=-.12;
+ scene.add(ground);
+
+ const road=new THREE.Mesh(
+ new THREE.PlaneGeometry(11,500),
+ material(0x292d35)
+ );
+ road.rotation.x=-Math.PI/2;
+ road.position.y=-.08;
+ scene.add(road);
+
+ // Beş şerit
+ for(let i=0;i<4;i++){
+  for(let z=-240;z<30;z+=12){
+   const line=new THREE.Mesh(
+    new THREE.BoxGeometry(.09,.025,5),
+    material(0xffffff));
+   line.position.set(-4.4+i*2.2,.01,z);
+   scene.add(line);
+   roadLines.push(line);
+  }
+ }
+
+ // Yol kenarları
+ for(let x of [-5.6,5.6]){
+  const edge=new THREE.Mesh(
+   new THREE.BoxGeometry(.2,.12,500),
+   material(0xffffff));
+  edge.position.set(x,0,0);
+  scene.add(edge);
+ }
+}
+
+function spawnTraffic(){
+ const colors=[0xff3333,0xffcc22,0xffffff,0x33ff88];
+ const car=makeCar(colors[Math.floor(Math.random()*colors.length)]);
+ const lane=Math.floor(Math.random()*5)-2;
+ car.position.set(lane*2.2,.0,-90);
+ scene.add(car);
+ traffic.push(car);
+}
+
+function resetWorld(){
+ // Önceki oyun nesnelerini temizle
+ [...roadLines,...traffic].forEach(o=>scene.remove(o));
+ roadLines=[];traffic=[];
+ buildWorld();
+}
+
+function startGame(){
+ document.getElementById("menu").style.display="none";
+ document.getElementById("hud").style.display="flex";
+ document.getElementById("controls").style.display="flex";
+
+ weather=document.getElementById("weather").value;
+ map=document.getElementById("map").value;
+ resetWorld();
+
+ player=makeCar(document.getElementById("car").value);
+ player.position.set(0,0,5);
+ scene.add(player);
+
+ camera.position.set(0,5,11);
+ score=0;speed=120;lanePosition=0;target=0;
+ playing=true;
+}
+
+document.getElementById("start").onclick=startGame;
+
+function hold(button,callback){
+ button.addEventListener("pointerdown",e=>{
+  e.preventDefault();callback(true);
+ });
+ button.addEventListener("pointerup",()=>callback(false));
+ button.addEventListener("pointerleave",()=>callback(false));
+ button.addEventListener("pointercancel",()=>callback(false));
+}
+hold(document.getElementById("left"),v=>leftHeld=v);
+hold(document.getElementById("right"),v=>rightHeld=v);
+
+function animate(){
+ requestAnimationFrame(animate);
+
+ if(playing){
+  // Basılı tutulduğu sürece yumuşak hareket
+  if(leftHeld)target-=.055;
+  if(rightHeld)target+=.055;
+  target=Math.max(-4.4,Math.min(4.4,target));
+
+  lanePosition+=(target-lanePosition)*.08;
+  player.position.x=lanePosition;
+
+  // Yol çizgileri hareketi
+  roadLines.forEach(line=>{
+   line.position.z+=speed*.012;
+   if(line.position.z>15)line.position.z=-240;
+  });
+
+  // Trafik
+  if(Math.random()<.025)spawnTraffic();
+
+  traffic.forEach((car,i)=>{
+   car.position.z+=speed*.009;
+   if(car.position.z>12){
+    scene.remove(car);
+    traffic.splice(i,1);
+    score+=10;
+   }
+
+   if(
+    Math.abs(car.position.x-player.position.x)<1.25 &&
+    Math.abs(car.position.z-player.position.z)<2
+   ){
+    playing=false;
+    alert("YARIŞ BİTTİ! Skor: "+score);
+    document.getElementById("menu").style.display="flex";
+    document.getElementById("hud").style.display="none";
+    document.getElementById("controls").style.display="none";
+   }
+  });
+
+  score++;
+  speed=Math.min(260,120+score*.01);
+
+  document.getElementById("speed").textContent=
+   Math.round(speed)+" KM/H";
+  document.getElementById("score").textContent=
+   "SKOR: "+score;
+
+  camera.position.x+=(player.position.x*.3-camera.position.x)*.04;
+  camera.lookAt(player.position.x*.2,0,-8);
+ }
+
+ renderer.render(scene,camera);
+}
+
+animate();
+
+window.addEventListener("resize",()=>{
+ camera.aspect=innerWidth/innerHeight;
+ camera.updateProjectionMatrix();
+ renderer.setSize(innerWidth,innerHeight);
+});
+</script>
+</body>
+</html>
